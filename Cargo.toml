@@ -2,14 +2,38 @@
 name = "dprint-plugin-rustfmt"
 version = "0.6.2"
 authors = ["David Sherret <dsherret@gmail.com>"]
-edition = "2021"
+edition = "2024"
+keywords = ["formatting", "formatter", "rust", "rustfmt"]
+license = "MIT"
+repository = "https://github.com/dprint/dprint-plugin-rustfmt"
+description = "Rust formatter for dprint via rustfmt."
 
-[[bin]]
-name = "dprint-plugin-rustfmt"
+[lib]
+crate-type = ["lib", "cdylib"]
+
+[profile.release]
+opt-level = 3
+debug = false
+lto = true
+codegen-units = 1
+debug-assertions = false
+overflow-checks = false
+panic = "abort"
+
+[features]
+wasm = ["dprint-core/wasm"]
 
 [dependencies]
-anyhow = "1.0.53"
-dprint-core = { version = "0.56.0", features = ["process"] }
-rustfmt-nightly = { git = "https://github.com/rust-lang/rustfmt", rev = "8b0b213cddb23a9bbe421b717d1a0e5fb3982712" }
-serde = { version = "1.0.135", features = ["derive"] }
-tokio = { version = "1.15.0", features = ["rt", "rt-multi-thread", "time", "macros"] }
+dprint-core = { version = "0.80.8", default-features = false }
+rustfmt-nightly = { path = "vendor/rust/src/tools/rustfmt", default-features = false }
+serde = { version = "1.0.210", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2"
+toml = "1"
+
+[dev-dependencies]
+dprint-development = "0.12.2"
+serde_json = { version = "1.0" }
+
+[workspace]
+exclude = ["vendor"]

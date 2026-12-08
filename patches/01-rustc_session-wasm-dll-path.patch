@@ -1,0 +1,16 @@
+diff --git a/compiler/rustc_session/src/filesearch.rs b/compiler/rustc_session/src/filesearch.rs
+index 10c62d9..9194c6e 100644
+--- a/compiler/rustc_session/src/filesearch.rs
++++ b/compiler/rustc_session/src/filesearch.rs
+@@ -257,9 +257,9 @@ pub unsafe fn dll_path(function: *mut std::ffi::c_void) -> Result<PathBuf, Strin
+     Ok(rustc_fs_util::fix_windows_verbatim_for_gcc(&path))
+ }
+ 
+-#[cfg(target_os = "wasi")]
++#[cfg(target_family = "wasm")]
+ pub unsafe fn dll_path(_function: *mut std::ffi::c_void) -> Result<PathBuf, String> {
+-    Err("dll_path is not supported on WASI".to_string())
++    Err("dll_path is not supported on Wasm".to_string())
+ }
+ 
+ fn current_dll_path() -> Result<PathBuf, String> {

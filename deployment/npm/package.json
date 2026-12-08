@@ -1,0 +1,30 @@
+{
+  "name": "@dprint/rustfmt",
+  "version": "0.0.0",
+  "description": "Wasm buffer for dprint-plugin-rustfmt.",
+  "main": "./index.js",
+  "types": "./index.d.ts",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/dprint/dprint-plugin-rustfmt.git"
+  },
+  "keywords": [
+    "rust",
+    "rustfmt",
+    "code",
+    "formatter",
+    "dprint"
+  ],
+  "author": "David Sherret",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/dprint/dprint-plugin-rustfmt/issues"
+  },
+  "homepage": "https://github.com/dprint/dprint-plugin-rustfmt#readme",
+  "scripts": {
+    "test": "node index.test.js"
+  },
+  "devDependencies": {
+    "@dprint/formatter": "~0.4.0"
+  }
+}

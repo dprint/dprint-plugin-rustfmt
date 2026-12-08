@@ -1,0 +1,608 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://plugins.dprint.dev/dprint/dprint-plugin-rustfmt/0.0.0/schema.json",
+  "type": "object",
+  "x-playground": {
+    "input": [
+      "use std::collections::{HashMap,BTreeMap};",
+      "use std::fmt;",
+      "",
+      "#[derive(Debug,Clone)]",
+      "pub struct Point{x:f64,y:f64}",
+      "",
+      "impl fmt::Display for Point{",
+      "fn fmt(&self,f:&mut fmt::Formatter<'_>)->fmt::Result{write!(f,\"({}, {})\",self.x,self.y)}",
+      "}",
+      "",
+      "pub async fn distances(points:&[Point])->HashMap<usize,f64>{",
+      "    let mut result=HashMap::new();",
+      "    for (i,p) in points.iter().enumerate(){ result.insert(i,(p.x*p.x+p.y*p.y).sqrt()); }",
+      "    let sorted: BTreeMap<_, _> = result.iter().map(|(k, v)| (*k, *v)).filter(|(_, v)| *v > 1.0).collect();",
+      "    if sorted.is_empty() { return result } else { println!(\"{} points are far away\", sorted.len()); }",
+      "    result",
+      "}"
+    ]
+  },
+  "properties": {
+    "max_width": {
+      "description": "Maximum width of each line",
+      "default": 100,
+      "type": "integer",
+      "minimum": 0
+    },
+    "hard_tabs": {
+      "description": "Use tab characters for indentation, spaces for alignment",
+      "default": false,
+      "type": "boolean"
+    },
+    "tab_spaces": {
+      "description": "Number of spaces per tab",
+      "default": 4,
+      "type": "integer",
+      "minimum": 0
+    },
+    "newline_style": {
+      "description": "Unix or Windows line endings",
+      "default": "Auto",
+      "type": "string",
+      "enum": [
+        "Auto",
+        "Windows",
+        "Unix",
+        "Native"
+      ]
+    },
+    "indent_style": {
+      "description": "How do we indent expressions or items",
+      "default": "Block",
+      "type": "string",
+      "enum": [
+        "Visual",
+        "Block"
+      ]
+    },
+    "use_small_heuristics": {
+      "description": "Whether to use different formatting for items and expressions if they satisfy a heuristic notion of 'small'",
+      "default": "Default",
+      "type": "string",
+      "enum": [
+        "Off",
+        "Max",
+        "Default"
+      ]
+    },
+    "fn_call_width": {
+      "description": "Maximum width of the args of a function call before falling back to vertical formatting.",
+      "default": 60,
+      "type": "integer",
+      "minimum": 0
+    },
+    "attr_fn_like_width": {
+      "description": "Maximum width of the args of a function-like attributes before falling back to vertical formatting.",
+      "default": 70,
+      "type": "integer",
+      "minimum": 0
+    },
+    "struct_lit_width": {
+      "description": "Maximum width in the body of a struct lit before falling back to vertical formatting.",
+      "default": 18,
+      "type": "integer",
+      "minimum": 0
+    },
+    "struct_variant_width": {
+      "description": "Maximum width in the body of a struct variant before falling back to vertical formatting.",
+      "default": 35,
+      "type": "integer",
+      "minimum": 0
+    },
+    "array_width": {
+      "description": "Maximum width of an array literal before falling back to vertical formatting.",
+      "default": 60,
+      "type": "integer",
+      "minimum": 0
+    },
+    "chain_width": {
+      "description": "Maximum length of a chain to fit on a single line.",
+      "default": 60,
+      "type": "integer",
+      "minimum": 0
+    },
+    "single_line_if_else_max_width": {
+      "description": "Maximum line length for single line if-else expressions. A value of zero means always break if-else expressions.",
+      "default": 50,
+      "type": "integer",
+      "minimum": 0
+    },
+    "single_line_let_else_max_width": {
+      "description": "Maximum line length for single line let-else statements. A value of zero means always format the divergent `else` block over multiple lines.",
+      "default": 50,
+      "type": "integer",
+      "minimum": 0
+    },
+    "wrap_comments": {
+      "description": "Break comments to fit on the line",
+      "default": false,
+      "type": "boolean"
+    },
+    "format_code_in_doc_comments": {
+      "description": "Format the code snippet in doc comments.",
+      "default": false,
+      "type": "boolean"
+    },
+    "doc_comment_code_block_width": {
+      "description": "Maximum width for code snippets in doc comments. No effect unless format_code_in_doc_comments = true",
+      "default": 100,
+      "type": "integer",
+      "minimum": 0
+    },
+    "doc_comment_code_block_small_heuristics": {
+      "description": "Value for use_small_heuristics for code blocks in doc comments. No effect unless format_code_in_doc_comments = true",
+      "default": "Inherit",
+      "type": "string",
+      "enum": [
+        "Inherit",
+        "Off",
+        "Max",
+        "Default"
+      ]
+    },
+    "comment_width": {
+      "description": "Maximum length of comments. No effect unless wrap_comments = true",
+      "default": 80,
+      "type": "integer",
+      "minimum": 0
+    },
+    "normalize_comments": {
+      "description": "Convert /* */ comments to // comments where possible",
+      "default": false,
+      "type": "boolean"
+    },
+    "normalize_doc_attributes": {
+      "description": "Normalize doc attributes as doc comments",
+      "default": false,
+      "type": "boolean"
+    },
+    "format_strings": {
+      "description": "Format string literals where necessary",
+      "default": false,
+      "type": "boolean"
+    },
+    "format_macro_matchers": {
+      "description": "Format the metavariable matching patterns in macros",
+      "default": false,
+      "type": "boolean"
+    },
+    "format_macro_bodies": {
+      "description": "Format the bodies of declarative macro definitions",
+      "default": true,
+      "type": "boolean"
+    },
+    "skip_macro_invocations": {
+      "description": "Skip formatting the bodies of macros invoked with the following names.",
+      "default": [],
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "hex_literal_case": {
+      "description": "Format hexadecimal integer literals",
+      "default": "Preserve",
+      "type": "string",
+      "enum": [
+        "Preserve",
+        "Upper",
+        "Lower"
+      ]
+    },
+    "float_literal_trailing_zero": {
+      "description": "Add or remove trailing zero in floating-point literals",
+      "default": "Preserve",
+      "type": "string",
+      "enum": [
+        "Preserve",
+        "Always",
+        "IfNoPostfix",
+        "Never"
+      ]
+    },
+    "empty_item_single_line": {
+      "description": "Put empty-body functions and impls on a single line",
+      "default": true,
+      "type": "boolean"
+    },
+    "struct_lit_single_line": {
+      "description": "Put small struct literals on a single line",
+      "default": true,
+      "type": "boolean"
+    },
+    "fn_single_line": {
+      "description": "Put single-expression functions on a single line",
+      "default": false,
+      "type": "boolean"
+    },
+    "where_single_line": {
+      "description": "Force where-clauses to be on a single line",
+      "default": false,
+      "type": "boolean"
+    },
+    "imports_indent": {
+      "description": "Indent of imports",
+      "default": "Block",
+      "type": "string",
+      "enum": [
+        "Visual",
+        "Block"
+      ]
+    },
+    "imports_layout": {
+      "description": "Item layout inside a import block",
+      "default": "Mixed",
+      "type": "string",
+      "enum": [
+        "Vertical",
+        "Horizontal",
+        "HorizontalVertical",
+        "LimitedHorizontalVertical",
+        "Mixed"
+      ]
+    },
+    "imports_granularity": {
+      "description": "Merge or split imports to the provided granularity",
+      "default": "Preserve",
+      "type": "string",
+      "enum": [
+        "Preserve",
+        "Crate",
+        "Module",
+        "Item",
+        "One"
+      ]
+    },
+    "group_imports": {
+      "description": "Controls the strategy for how imports are grouped together",
+      "default": "Preserve",
+      "type": "string",
+      "enum": [
+        "Preserve",
+        "StdExternalCrate",
+        "One"
+      ]
+    },
+    "reorder_imports": {
+      "description": "Reorder import and extern crate statements alphabetically",
+      "default": true,
+      "type": "boolean"
+    },
+    "reorder_modules": {
+      "description": "Reorder module statements alphabetically in group",
+      "default": true,
+      "type": "boolean"
+    },
+    "reorder_impl_items": {
+      "description": "Reorder impl items",
+      "default": false,
+      "type": "boolean"
+    },
+    "type_punctuation_density": {
+      "description": "Determines if '+' or '=' are wrapped in spaces in the punctuation of types",
+      "default": "Wide",
+      "type": "string",
+      "enum": [
+        "Compressed",
+        "Wide"
+      ]
+    },
+    "space_before_colon": {
+      "description": "Leave a space before the colon",
+      "default": false,
+      "type": "boolean"
+    },
+    "space_after_colon": {
+      "description": "Leave a space after the colon",
+      "default": true,
+      "type": "boolean"
+    },
+    "spaces_around_ranges": {
+      "description": "Put spaces around the  .. and ..= range operators",
+      "default": false,
+      "type": "boolean"
+    },
+    "binop_separator": {
+      "description": "Where to put a binary operator when a binary expression goes multiline",
+      "default": "Front",
+      "type": "string",
+      "enum": [
+        "Front",
+        "Back"
+      ]
+    },
+    "remove_nested_parens": {
+      "description": "Remove nested parens",
+      "default": true,
+      "type": "boolean"
+    },
+    "combine_control_expr": {
+      "description": "Combine control expressions with function calls",
+      "default": true,
+      "type": "boolean"
+    },
+    "short_array_element_width_threshold": {
+      "description": "Width threshold for an array element to be considered short",
+      "default": 10,
+      "type": "integer",
+      "minimum": 0
+    },
+    "overflow_delimited_expr": {
+      "description": "Allow trailing bracket/brace delimited expressions to overflow",
+      "default": false,
+      "type": "boolean"
+    },
+    "struct_field_align_threshold": {
+      "description": "Align struct fields if their diffs fits within threshold",
+      "default": 0,
+      "type": "integer",
+      "minimum": 0
+    },
+    "enum_discrim_align_threshold": {
+      "description": "Align enum variants discrims, if their diffs fit within threshold",
+      "default": 0,
+      "type": "integer",
+      "minimum": 0
+    },
+    "match_arm_blocks": {
+      "description": "Wrap the body of arms in blocks when it does not fit on the same line with the pattern of arms",
+      "default": true,
+      "type": "boolean"
+    },
+    "match_arm_leading_pipes": {
+      "description": "Determines whether leading pipes are emitted on match arms",
+      "default": "Never",
+      "type": "string",
+      "enum": [
+        "Always",
+        "Never",
+        "Preserve"
+      ]
+    },
+    "match_arm_indent": {
+      "description": "Determines whether match arms are indented",
+      "default": true,
+      "type": "boolean"
+    },
+    "force_multiline_blocks": {
+      "description": "Force multiline closure bodies and match arms to be wrapped in a block",
+      "default": false,
+      "type": "boolean"
+    },
+    "fn_params_layout": {
+      "description": "Control the layout of parameters in function signatures.",
+      "default": "Tall",
+      "type": "string",
+      "enum": [
+        "Compressed",
+        "Tall",
+        "Vertical"
+      ]
+    },
+    "brace_style": {
+      "description": "Brace style for items",
+      "default": "SameLineWhere",
+      "type": "string",
+      "enum": [
+        "AlwaysNextLine",
+        "PreferSameLine",
+        "SameLineWhere"
+      ]
+    },
+    "control_brace_style": {
+      "description": "Brace style for control flow constructs",
+      "default": "AlwaysSameLine",
+      "type": "string",
+      "enum": [
+        "AlwaysSameLine",
+        "ClosingNextLine",
+        "AlwaysNextLine"
+      ]
+    },
+    "trailing_semicolon": {
+      "description": "Add trailing semicolon after break, continue and return",
+      "default": true,
+      "type": "boolean"
+    },
+    "trailing_comma": {
+      "description": "How to handle trailing commas for lists",
+      "default": "Vertical",
+      "type": "string",
+      "enum": [
+        "Always",
+        "Never",
+        "Vertical"
+      ]
+    },
+    "match_block_trailing_comma": {
+      "description": "Put a trailing comma after a block based match arm (non-block arms are not affected)",
+      "default": false,
+      "type": "boolean"
+    },
+    "blank_lines_upper_bound": {
+      "description": "Maximum number of blank lines which can be put between items",
+      "default": 1,
+      "type": "integer",
+      "minimum": 0
+    },
+    "blank_lines_lower_bound": {
+      "description": "Minimum number of blank lines which must be put between items",
+      "default": 0,
+      "type": "integer",
+      "minimum": 0
+    },
+    "edition": {
+      "description": "The edition of the parser (RFC 2052)",
+      "default": "2024",
+      "type": "string",
+      "enum": [
+        "2015",
+        "2018",
+        "2021",
+        "2024"
+      ]
+    },
+    "style_edition": {
+      "description": "The edition of the Style Guide (RFC 3338)",
+      "default": "2024",
+      "type": "string",
+      "enum": [
+        "2015",
+        "2018",
+        "2021",
+        "2024",
+        "2027"
+      ]
+    },
+    "inline_attribute_width": {
+      "description": "Write an item and its attribute on the same line if their combined width is below a threshold",
+      "default": 0,
+      "type": "integer",
+      "minimum": 0
+    },
+    "format_generated_files": {
+      "description": "Format generated files",
+      "default": true,
+      "type": "boolean"
+    },
+    "generated_marker_line_search_limit": {
+      "description": "Number of lines to check for a `@generated` marker when `format_generated_files` is enabled",
+      "default": 5,
+      "type": "integer",
+      "minimum": 0
+    },
+    "merge_derives": {
+      "description": "Merge multiple `#[derive(...)]` into a single one",
+      "default": true,
+      "type": "boolean"
+    },
+    "use_try_shorthand": {
+      "description": "Replace uses of the try! macro by the ? shorthand",
+      "default": false,
+      "type": "boolean"
+    },
+    "use_field_init_shorthand": {
+      "description": "Use field initialization shorthand if possible",
+      "default": false,
+      "type": "boolean"
+    },
+    "force_explicit_abi": {
+      "description": "Always print the abi for extern items",
+      "default": true,
+      "type": "boolean"
+    },
+    "condense_wildcard_suffixes": {
+      "description": "Replace strings of _ wildcards by a single .. in tuple patterns",
+      "default": false,
+      "type": "boolean"
+    },
+    "disable_all_formatting": {
+      "description": "Don't reformat anything",
+      "default": false,
+      "type": "boolean"
+    },
+    "error_on_line_overflow": {
+      "description": "Error if unable to get all lines within max_width",
+      "default": false,
+      "type": "boolean"
+    },
+    "error_on_unformatted": {
+      "description": "Error if unable to get comments or string literals within max_width, or they are left with trailing whitespaces",
+      "default": false,
+      "type": "boolean"
+    }
+  },
+  "x-sections": [
+    {
+      "title": "Stable",
+      "properties": [
+        "max_width",
+        "hard_tabs",
+        "tab_spaces",
+        "newline_style",
+        "use_small_heuristics",
+        "fn_call_width",
+        "attr_fn_like_width",
+        "struct_lit_width",
+        "struct_variant_width",
+        "array_width",
+        "chain_width",
+        "single_line_if_else_max_width",
+        "single_line_let_else_max_width",
+        "hex_literal_case",
+        "reorder_imports",
+        "reorder_modules",
+        "remove_nested_parens",
+        "short_array_element_width_threshold",
+        "match_arm_leading_pipes",
+        "fn_params_layout",
+        "match_block_trailing_comma",
+        "edition",
+        "style_edition",
+        "merge_derives",
+        "use_try_shorthand",
+        "use_field_init_shorthand",
+        "force_explicit_abi",
+        "disable_all_formatting"
+      ]
+    },
+    {
+      "title": "Unstable",
+      "description": "rustfmt only allows these on its nightly channel, but the plugin always does. Their formatting can change in any rustfmt release.",
+      "properties": [
+        "indent_style",
+        "wrap_comments",
+        "format_code_in_doc_comments",
+        "doc_comment_code_block_width",
+        "doc_comment_code_block_small_heuristics",
+        "comment_width",
+        "normalize_comments",
+        "normalize_doc_attributes",
+        "format_strings",
+        "format_macro_matchers",
+        "format_macro_bodies",
+        "skip_macro_invocations",
+        "float_literal_trailing_zero",
+        "empty_item_single_line",
+        "struct_lit_single_line",
+        "fn_single_line",
+        "where_single_line",
+        "imports_indent",
+        "imports_layout",
+        "imports_granularity",
+        "group_imports",
+        "reorder_impl_items",
+        "type_punctuation_density",
+        "space_before_colon",
+        "space_after_colon",
+        "spaces_around_ranges",
+        "binop_separator",
+        "combine_control_expr",
+        "overflow_delimited_expr",
+        "struct_field_align_threshold",
+        "enum_discrim_align_threshold",
+        "match_arm_blocks",
+        "match_arm_indent",
+        "force_multiline_blocks",
+        "brace_style",
+        "control_brace_style",
+        "trailing_semicolon",
+        "trailing_comma",
+        "blank_lines_upper_bound",
+        "blank_lines_lower_bound",
+        "inline_attribute_width",
+        "format_generated_files",
+        "generated_marker_line_search_limit",
+        "condense_wildcard_suffixes",
+        "error_on_line_overflow",
+        "error_on_unformatted"
+      ]
+    }
+  ]
+}

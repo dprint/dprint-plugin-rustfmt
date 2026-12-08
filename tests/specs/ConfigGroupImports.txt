@@ -1,0 +1,15 @@
+~~ group_imports: StdExternalCrate, imports_granularity: Module ~~
+== should group and merge imports ==
+use crate::config::Config;
+use serde::Serialize;
+use std::fmt;
+use serde::Deserialize;
+use std::io::Write;
+
+[expect]
+use std::fmt;
+use std::io::Write;
+
+use serde::{Deserialize, Serialize};
+
+use crate::config::Config;

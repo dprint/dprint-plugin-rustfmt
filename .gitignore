@@ -1,3 +1,5 @@
-target
-rustc_data_structures
-rustfmt-nightly
+/target
+deployment/npm/plugin.wasm
+deployment/npm/node_modules
+.claude
+.vscode
