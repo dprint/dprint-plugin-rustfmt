@@ -181,6 +181,44 @@ fn should_fail_when_line_overflow_errors_are_enabled() {
 }
 
 #[test]
+fn should_format_only_the_items_in_a_range() {
+  let path = PathBuf::from("file.rs");
+  let text = "fn a(){let x=1;}\nfn b(){let y=2;}\nfn c(){let z=3;}\n";
+  let range = text.find("fn b").unwrap()..text.find("fn c").unwrap() - 1;
+  let result = format_text_range(&path, text, range, &default_config()).unwrap();
+  assert_eq!(
+    result.unwrap(),
+    "fn a(){let x=1;}\nfn b() {\n    let y = 2;\n}\nfn c(){let z=3;}\n"
+  );
+}
+
+#[test]
+fn should_format_the_item_at_an_empty_range() {
+  let path = PathBuf::from("file.rs");
+  let text = "fn a(){let x=1;}\nfn b(){let y=2;}\n";
+  let position = text.find("let y").unwrap();
+  let result = format_text_range(&path, text, position..position, &default_config()).unwrap();
+  assert_eq!(result.unwrap(), "fn a(){let x=1;}\nfn b() {\n    let y = 2;\n}\n");
+}
+
+#[test]
+fn should_end_a_range_ending_after_a_newline_on_the_line_before() {
+  let path = PathBuf::from("file.rs");
+  let text = "fn a(){}\nfn b(){}\n";
+  // the range includes the newline at the end of `fn a`, but nothing of `fn b`
+  let result = format_text_range(&path, text, 0..9, &default_config()).unwrap();
+  assert_eq!(result.unwrap(), "fn a() {}\nfn b(){}\n");
+}
+
+#[test]
+fn should_not_change_a_formatted_range() {
+  let path = PathBuf::from("file.rs");
+  let text = "fn a() {}\nfn b(){}\n";
+  let result = format_text_range(&path, text, 0..9, &default_config()).unwrap();
+  assert_eq!(result, None);
+}
+
+#[test]
 fn should_not_change_skipped_files() {
   let path = PathBuf::from("file.rs");
   let text = "#![rustfmt::skip]\nfn main(){}\n";
