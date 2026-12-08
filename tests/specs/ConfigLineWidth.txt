@@ -1,0 +1,13 @@
+~~ lineWidth: 40 ~~
+== should use the line width ==
+fn main() {
+    let result = some_function(first_argument, second_argument);
+}
+
+[expect]
+fn main() {
+    let result = some_function(
+        first_argument,
+        second_argument,
+    );
+}

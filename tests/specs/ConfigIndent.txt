@@ -1,0 +1,14 @@
+~~ tab_spaces: 2, hard_tabs: false ~~
+== should use the indent width ==
+fn main() {
+    if true {
+        println!("hi");
+    }
+}
+
+[expect]
+fn main() {
+  if true {
+    println!("hi");
+  }
+}

@@ -1,0 +1,14 @@
+# rustfmt and the compiler crates in vendor/rust use unstable features. They're
+# built with the Rust release they come from, whose unstable features match them
+# exactly, so this allows those features on a stable toolchain.
+[env]
+RUSTC_BOOTSTRAP = "1"
+CFG_RELEASE = "1.100.1"
+CFG_RELEASE_CHANNEL = "stable"
+
+# the compiler crates check for `cfg(bootstrap)`, which rust-lang/rust declares in its workspace
+[build]
+rustflags = ["--check-cfg=cfg(bootstrap)"]
+
+[target.wasm32-unknown-unknown]
+rustflags = ["--check-cfg=cfg(bootstrap)", "-C", "target-feature=+simd128"]

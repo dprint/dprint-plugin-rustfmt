@@ -1,0 +1,16 @@
+diff --git a/compiler/rustc_span/src/source_map.rs b/compiler/rustc_span/src/source_map.rs
+index f394765..a9ca59d 100644
+--- a/compiler/rustc_span/src/source_map.rs
++++ b/compiler/rustc_span/src/source_map.rs
+@@ -160,6 +160,11 @@ impl FileLoader for RealFileLoader {
+     }
+ 
+     fn current_directory(&self) -> io::Result<PathBuf> {
++        // wasm32-unknown-unknown has no working directory, which only
++        // matters for relative paths that aren't used when formatting text
++        #[cfg(all(target_family = "wasm", target_os = "unknown"))]
++        return Ok(PathBuf::from("/"));
++        #[cfg(not(all(target_family = "wasm", target_os = "unknown")))]
+         std::env::current_dir()
+     }
+ }

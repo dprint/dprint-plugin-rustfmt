@@ -1,0 +1,113 @@
+diff --git a/compiler/rustc_errors/src/emitter.rs b/compiler/rustc_errors/src/emitter.rs
+index aee5afd..50195ac 100644
+--- a/compiler/rustc_errors/src/emitter.rs
++++ b/compiler/rustc_errors/src/emitter.rs
+@@ -580,6 +580,11 @@ pub fn stderr_destination(color: ColorConfig) -> Destination {
+     }
+ }
+ 
++/// Creates a destination that writes uncolored diagnostics to `writer`.
++pub fn writer_destination(writer: Box<dyn Write + Send>) -> Destination {
++    AutoStream::never(writer)
++}
++
+ pub fn get_stderr_color_choice(color: ColorConfig, stderr: &std::io::Stderr) -> ColorChoice {
+     let choice = color.to_color_choice();
+     if matches!(choice, ColorChoice::Auto) { AutoStream::choice(stderr) } else { choice }
+diff --git a/src/tools/rustfmt/src/captured_diagnostics.rs b/src/tools/rustfmt/src/captured_diagnostics.rs
+new file mode 100644
+index 0000000..fa68571
+--- /dev/null
++++ b/src/tools/rustfmt/src/captured_diagnostics.rs
+@@ -0,0 +1,48 @@
++//! Lets an embedder collect the parser's diagnostics instead of having them
++//! written to stderr, which doesn't exist on some targets (ex. Wasm).
++
++use std::cell::RefCell;
++use std::io::{self, Write};
++
++use rustc_errors::ColorConfig;
++use rustc_errors::emitter::{Destination, stderr_destination, writer_destination};
++
++thread_local! {
++    static CAPTURED: RefCell<Option<Vec<u8>>> = const { RefCell::new(None) };
++}
++
++/// Runs `f` and returns its result along with the diagnostics it emitted,
++/// which aren't written to stderr.
++pub fn capture_diagnostics<R>(f: impl FnOnce() -> R) -> (R, String) {
++    let previous = CAPTURED.with(|captured| captured.replace(Some(Vec::new())));
++    let result = f();
++    let captured = CAPTURED
++        .with(|captured| captured.replace(previous))
++        .unwrap_or_default();
++    (result, String::from_utf8_lossy(&captured).into_owned())
++}
++
++pub(crate) fn destination(color: ColorConfig) -> Destination {
++    if CAPTURED.with(|captured| captured.borrow().is_some()) {
++        writer_destination(Box::new(CapturedWriter))
++    } else {
++        stderr_destination(color)
++    }
++}
++
++struct CapturedWriter;
++
++impl Write for CapturedWriter {
++    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
++        CAPTURED.with(|captured| {
++            if let Some(captured) = captured.borrow_mut().as_mut() {
++                captured.extend_from_slice(buf);
++            }
++        });
++        Ok(buf.len())
++    }
++
++    fn flush(&mut self) -> io::Result<()> {
++        Ok(())
++    }
++}
+diff --git a/src/tools/rustfmt/src/lib.rs b/src/tools/rustfmt/src/lib.rs
+index d12c4a6..d477700 100644
+--- a/src/tools/rustfmt/src/lib.rs
++++ b/src/tools/rustfmt/src/lib.rs
+@@ -49,6 +49,8 @@ pub use crate::format_report_formatter::{FormatReportFormatter, FormatReportForm
+ 
+ pub use crate::rustfmt_diff::{ModifiedChunk, ModifiedLines};
+ 
++pub use crate::captured_diagnostics::capture_diagnostics;
++
+ #[macro_use]
+ mod utils;
+ 
+@@ -60,6 +62,7 @@ macro_rules! static_regex {
+ }
+ 
+ mod attr;
++mod captured_diagnostics;
+ mod chains;
+ mod closures;
+ mod comment;
+diff --git a/src/tools/rustfmt/src/parse/session.rs b/src/tools/rustfmt/src/parse/session.rs
+index c61b434..4ecdcee 100644
+--- a/src/tools/rustfmt/src/parse/session.rs
++++ b/src/tools/rustfmt/src/parse/session.rs
+@@ -4,7 +4,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
+ 
+ use rustc_data_structures::sync::IntoDynSyncSend;
+ use rustc_errors::annotate_snippet_emitter_writer::AnnotateSnippetEmitter;
+-use rustc_errors::emitter::{DynEmitter, Emitter, SilentEmitter, stderr_destination};
++use rustc_errors::emitter::{DynEmitter, Emitter, SilentEmitter};
+ use rustc_errors::{ColorConfig, Diag, DiagCtxt, DiagInner, Level as DiagnosticLevel};
+ use rustc_session::parse::ParseSess as RawParseSess;
+ use rustc_span::{
+@@ -101,7 +101,7 @@ fn default_dcx(
+ 
+     let emitter: Box<DynEmitter> = if show_parse_errors {
+         Box::new(
+-            AnnotateSnippetEmitter::new(stderr_destination(emit_color))
++            AnnotateSnippetEmitter::new(crate::captured_diagnostics::destination(emit_color))
+                 .sm(Some(source_map.clone())),
+         )
+     } else {
