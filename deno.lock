@@ -6,6 +6,7 @@
     "jsr:@david/gagen@0.5": "0.5.1",
     "jsr:@david/path@0.2": "0.2.0",
     "jsr:@david/which@~0.4.1": "0.4.2",
+    "jsr:@dprint/automation@0.12.5": "0.12.5",
     "jsr:@dprint/automation@0.14.3": "0.14.3",
     "jsr:@dprint/automation@0.15.0": "0.15.0",
     "jsr:@std/bytes@^1.0.6": "1.0.6",
@@ -50,6 +51,13 @@
     },
     "@david/which@0.4.2": {
       "integrity": "440ee262bc0673b57a39ad4d0dc5673e515ddd41c049a55b2588a0881e5d4a8c"
+    },
+    "@dprint/automation@0.12.5": {
+      "integrity": "b5cb1aa81e9e3916d5fbb8703e3070f78cf640ddf3c70451ed6b30537ddb0292",
+      "dependencies": [
+        "jsr:@david/dax",
+        "jsr:@std/semver"
+      ]
     },
     "@dprint/automation@0.14.3": {
       "integrity": "37e630fddc4fb8d8f5dd2a1aaa7c297e79260758b935910cd9c9444a3ceee02f",
