@@ -1,5 +1,10 @@
+use std::collections::HashMap;
+use std::ops::Range;
 use std::path::Path;
 
+use rustfmt_nightly::Config;
+use rustfmt_nightly::FileLines;
+use rustfmt_nightly::FileName;
 use rustfmt_nightly::Input;
 use rustfmt_nightly::Session;
 use rustfmt_nightly::capture_diagnostics;
@@ -18,17 +23,43 @@ pub enum FormatError {
 }
 
 pub fn format_text(file_path: &Path, input_text: &str, config: &Configuration) -> Result<Option<String>, FormatError> {
-  let rustfmt_config = config.rustfmt_config();
+  format_with_config(file_path, input_text, config, config.rustfmt_config().clone())
+}
+
+/// Formats the statements and items that touch the byte range, and returns the whole text.
+///
+/// rustfmt formats by line (its `file_lines` option), so a range covers every
+/// line it touches.
+pub fn format_text_range(
+  file_path: &Path,
+  input_text: &str,
+  range: Range<usize>,
+  config: &Configuration,
+) -> Result<Option<String>, FormatError> {
+  let mut rustfmt_config = config.rustfmt_config().clone();
+  // text input is named stdin, like when the rustfmt CLI reads from it
+  let ranges = HashMap::from([(FileName::Stdin, vec![to_line_range(input_text, range)])]);
+  rustfmt_config.set().file_lines(FileLines::from_ranges(ranges));
+  format_with_config(file_path, input_text, config, rustfmt_config)
+}
+
+fn format_with_config(
+  file_path: &Path,
+  input_text: &str,
+  config: &Configuration,
+  rustfmt_config: Config,
+) -> Result<Option<String>, FormatError> {
   // rustfmt writes these out unchanged to stdout rather than to the session's output
   if rustfmt_config.disable_all_formatting()
     || !rustfmt_config.format_generated_files() && is_generated_file(input_text, config)
   {
     return Ok(None);
   }
+  let error_on_warnings = rustfmt_config.error_on_line_overflow() || rustfmt_config.error_on_unformatted();
 
   let mut output = Vec::new();
   let ((result, has_parsing_errors), diagnostics) = capture_diagnostics(|| {
-    let mut session = Session::new(rustfmt_config.clone(), Some(&mut output));
+    let mut session = Session::new(rustfmt_config, Some(&mut output));
     let result = session.format(Input::Text(input_text.to_string()));
     let has_parsing_errors = session.has_parsing_errors();
     (result, has_parsing_errors)
@@ -41,7 +72,7 @@ pub fn format_text(file_path: &Path, input_text: &str, config: &Configuration) -
   }
   // the rustfmt CLI prints these and still writes the output, but there's
   // nowhere to print them in a plugin, so only fail when they were asked for
-  if report.has_warnings() && (rustfmt_config.error_on_line_overflow() || rustfmt_config.error_on_unformatted()) {
+  if report.has_warnings() && error_on_warnings {
     let report_text = report.to_string().replace("<stdin>", &file_path.display().to_string());
     return Err(FormatError::Rustfmt(join_messages(&report_text, &diagnostics)));
   }
@@ -53,6 +84,24 @@ pub fn format_text(file_path: &Path, input_text: &str, config: &Configuration) -
   } else {
     Ok(Some(output))
   }
+}
+
+/// Gets the one-based lines a byte range touches. A range ending right after a
+/// newline ends on the line before it, and an empty range is the line it's on.
+fn to_line_range(text: &str, range: Range<usize>) -> rustfmt_nightly::Range {
+  let bytes = text.as_bytes();
+  let start = range.start.min(bytes.len());
+  let end = range.end.clamp(start, bytes.len());
+  let start_line = count_newlines(&bytes[..start]) + 1;
+  let mut end_line = count_newlines(&bytes[..end]) + 1;
+  if end > start && bytes[end - 1] == b'\n' {
+    end_line -= 1;
+  }
+  rustfmt_nightly::Range::new(start_line, end_line.max(start_line))
+}
+
+fn count_newlines(bytes: &[u8]) -> usize {
+  bytes.iter().filter(|byte| **byte == b'\n').count()
 }
 
 /// Checks for rustfmt's `@generated` marker, which it only looks for in files it reads itself.

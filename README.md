@@ -39,6 +39,7 @@ To add configuration, specify a `"rustfmt"` key in your dprint.json. The options
 - dprint's `lineWidth`, `indentWidth`, `useTabs` and `newLineKind` set rustfmt's `max_width`, `tab_spaces`, `hard_tabs` and `newline_style`.
 - Unstable options (ex. `imports_granularity`) work without a nightly toolchain, like rustfmt's `--config` flag.
 - Options for rustfmt's command line, like `ignore` and `emit_mode`, aren't supported. Use dprint's `"excludes"` instead of `ignore`.
+- Range formatting (ex. format selection in an editor) formats the statements and items the range touches, through rustfmt's `file_lines`.
 
 For an overview of the config, see https://dprint.dev/plugins/rustfmt/config/
 

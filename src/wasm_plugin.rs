@@ -52,7 +52,7 @@ impl SyncPluginHandler<Configuration> for RustfmtPluginHandler {
         version
       ),
       update_url: Some("https://plugins.dprint.dev/dprint/dprint-plugin-rustfmt/latest.json".to_string()),
-      supports_range_formatting: false,
+      supports_range_formatting: true,
       skip_stable_format: false,
     }
   }
@@ -70,12 +70,12 @@ impl SyncPluginHandler<Configuration> for RustfmtPluginHandler {
     request: SyncFormatRequest<Configuration>,
     _format_with_host: impl FnMut(SyncHostFormatRequest) -> FormatResult,
   ) -> FormatResult {
-    if request.range.is_some() {
-      return Ok(None); // range formatting not implemented
-    }
-
-    format_file_bytes_as_text(request.file_bytes, None, |text, _| {
-      super::format_text(request.file_path, &text, request.config).map_err(CoreFormatError::new)
+    format_file_bytes_as_text(request.file_bytes, request.range, |text, range| {
+      match range {
+        Some(range) => super::format_text_range(request.file_path, &text, range, request.config),
+        None => super::format_text(request.file_path, &text, request.config),
+      }
+      .map_err(CoreFormatError::new)
     })
   }
 }
