@@ -2,7 +2,7 @@ Wrapper plugin that formats Rust code via [rustfmt](https://github.com/rust-lang
 
 Formats .rs files.
 
-## Install and Setup
+## Install and setup
 
 In your project's directory with a dprint.json file, run:
 
