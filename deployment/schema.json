@@ -15,7 +15,6 @@
     ],
     "configExcludes": []
   },
-  "x-overview": "Wrapper plugin that formats Rust code via [rustfmt](https://github.com/rust-lang/rustfmt). It runs the rustfmt from the latest stable Rust release compiled to Wasm, so it formats like `cargo fmt` without needing Rust installed.\n\nFormats .rs files.\n\n## Install and Setup\n\nIn your project's directory with a dprint.json file, run:\n\n```shellsession\ndprint add rustfmt\n```\n\nThis will update your config file to have an entry for the plugin. Then optionally specify a `\"rustfmt\"` property to add configuration:\n\n```jsonc\n{\n  \"rustfmt\": {\n    // rustfmt's config goes here, with the same names as in a rustfmt.toml\n    \"edition\": \"2021\"\n  },\n  \"plugins\": [\n    \"npm:@dprint/rustfmt@x.x.x\"\n  ]\n}\n```\n\nThe plugin doesn't read `rustfmt.toml` files or `Cargo.toml`, so set `edition` to your crate's edition. It defaults to `\"2024\"`.\n",
   "x-playground": {
     "input": [
       "use std::collections::{HashMap,BTreeMap};",
