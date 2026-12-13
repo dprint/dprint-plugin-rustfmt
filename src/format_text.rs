@@ -56,8 +56,9 @@ fn format_with_config(
   {
     return Ok(None);
   }
-  // rustfmt detects `Auto` from the text after its parser has turned the CRLF newlines
-  // into line feeds, so it always writes line feeds (rust-lang/rustfmt#4097)
+  // The parser turns CRLF newlines into line feeds before rustfmt detects `Auto` from the
+  // text, so rustfmt writes line feeds for any text that has a newline (rust-lang/rustfmt#4097).
+  // Text without a newline is left as `Auto`, which then uses the native newline.
   if rustfmt_config.newline_style() == NewlineStyle::Auto
     && let Some(newline_style) = detect_newline_style(input_text)
   {
