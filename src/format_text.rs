@@ -6,6 +6,7 @@ use rustfmt_nightly::Config;
 use rustfmt_nightly::FileLines;
 use rustfmt_nightly::FileName;
 use rustfmt_nightly::Input;
+use rustfmt_nightly::NewlineStyle;
 use rustfmt_nightly::Session;
 use rustfmt_nightly::capture_diagnostics;
 
@@ -47,13 +48,20 @@ fn format_with_config(
   file_path: &Path,
   input_text: &str,
   config: &Configuration,
-  rustfmt_config: Config,
+  mut rustfmt_config: Config,
 ) -> Result<Option<String>, FormatError> {
   // rustfmt writes these out unchanged to stdout rather than to the session's output
   if rustfmt_config.disable_all_formatting()
     || !rustfmt_config.format_generated_files() && is_generated_file(input_text, config)
   {
     return Ok(None);
+  }
+  // rustfmt detects `Auto` from the text after its parser has turned the CRLF newlines
+  // into line feeds, so it always writes line feeds (rust-lang/rustfmt#4097)
+  if rustfmt_config.newline_style() == NewlineStyle::Auto
+    && let Some(newline_style) = detect_newline_style(input_text)
+  {
+    rustfmt_config.set().newline_style(newline_style);
   }
   let error_on_warnings = rustfmt_config.error_on_line_overflow() || rustfmt_config.error_on_unformatted();
 
@@ -110,6 +118,18 @@ fn is_generated_file(text: &str, config: &Configuration) -> bool {
     .lines()
     .take(config.rustfmt_config().generated_marker_line_search_limit())
     .any(|line| line.contains("@generated"))
+}
+
+/// Gets the newline style of the first newline in the text, which is what rustfmt
+/// documents `Auto` as using, or `None` when there's no newline.
+fn detect_newline_style(text: &str) -> Option<NewlineStyle> {
+  let bytes = text.as_bytes();
+  let index = bytes.iter().position(|byte| *byte == b'\n')?;
+  Some(if index > 0 && bytes[index - 1] == b'\r' {
+    NewlineStyle::Windows
+  } else {
+    NewlineStyle::Unix
+  })
 }
 
 fn join_messages(first: &str, second: &str) -> String {

@@ -117,6 +117,41 @@ fn should_use_crlf_when_configured() {
 }
 
 #[test]
+fn should_keep_crlf_with_auto() {
+  let path = PathBuf::from("file.rs");
+  // `Auto` is rustfmt's default, and what dprint's "auto" sets
+  for config in [default_config(), config_with(&[("newLineKind", "auto".into())])] {
+    let result = format_text(&path, "fn main(){let x=1;}\r\n", &config).unwrap();
+    assert_eq!(result.unwrap(), "fn main() {\r\n    let x = 1;\r\n}\r\n");
+    let result = format_text(&path, "fn main() {\r\n    let x = 1;\r\n}\r\n", &config).unwrap();
+    assert_eq!(result, None);
+    let result = format_text(&path, "fn main(){let x=1;}\n", &config).unwrap();
+    assert_eq!(result.unwrap(), "fn main() {\n    let x = 1;\n}\n");
+  }
+}
+
+#[test]
+fn should_use_the_first_newline_with_auto() {
+  // rustfmt converts mixed newlines to the first one
+  let result = format_text(&PathBuf::from("file.rs"), "fn a(){}\r\nfn b(){}\n", &default_config()).unwrap();
+  assert_eq!(result.unwrap(), "fn a() {}\r\nfn b() {}\r\n");
+  let result = format_text(&PathBuf::from("file.rs"), "fn a(){}\nfn b(){}\r\n", &default_config()).unwrap();
+  assert_eq!(result.unwrap(), "fn a() {}\nfn b() {}\n");
+}
+
+#[test]
+fn should_keep_crlf_outside_a_range_with_auto() {
+  let path = PathBuf::from("file.rs");
+  let text = "fn a(){let x=1;}\r\nfn b(){let y=2;}\r\n";
+  let position = text.find("let y").unwrap();
+  let result = format_text_range(&path, text, position..position, &default_config()).unwrap();
+  assert_eq!(
+    result.unwrap(),
+    "fn a(){let x=1;}\r\nfn b() {\r\n    let y = 2;\r\n}\r\n"
+  );
+}
+
+#[test]
 fn should_allow_unstable_options() {
   let config = config_with(&[("imports_granularity", "Crate".into())]);
   let result = format_text(&PathBuf::from("file.rs"), "use a::b;\nuse a::c;\n", &config).unwrap();
