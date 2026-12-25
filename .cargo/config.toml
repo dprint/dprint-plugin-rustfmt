@@ -3,7 +3,7 @@
 # exactly, so this allows those features on a stable toolchain.
 [env]
 RUSTC_BOOTSTRAP = "1"
-CFG_RELEASE = "1.100.1"
+CFG_RELEASE = "1.101.0"
 CFG_RELEASE_CHANNEL = "stable"
 
 # the compiler crates check for `cfg(bootstrap)`, which rust-lang/rust declares in its workspace
